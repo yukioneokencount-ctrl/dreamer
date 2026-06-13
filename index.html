@@ -44,7 +44,7 @@
     }
 
     /* =========================
-       動画
+       動画：音声入り動画1本
     ========================= */
     .movie-wrap {
       position: fixed;
@@ -69,8 +69,7 @@
     }
 
     /* =========================
-       再生前の背景
-       ジャケ写を全画面拡大してボカシ
+       再生前背景：ジャケ写拡大＋ほどよくボカシ
     ========================= */
     .intro-bg-wrap {
       position: absolute;
@@ -93,7 +92,6 @@
       opacity: 1;
     }
 
-    /* 赤フィルター：真っ赤感は出しつつ、ジャケ写も少し分かるように */
     .intro-red {
       position: absolute;
       inset: 0;
@@ -104,7 +102,6 @@
         );
     }
 
-    /* 少し暗くして文字とカードを見やすくする */
     .intro-dark {
       position: absolute;
       inset: 0;
@@ -298,7 +295,7 @@
     }
 
     /* =========================
-       終了後
+       動画終了後
     ========================= */
     .page.is-finished .movie-wrap {
       opacity: 0;
@@ -385,7 +382,7 @@
 <body>
   <main class="page" id="page">
 
-    <!-- 動画：ミュートで再生して、音は別ファイル -->
+    <!-- 音声入り動画 -->
     <div class="movie-wrap">
       <video
         class="movie"
@@ -393,17 +390,9 @@
         src="dreamer.m4v"
         playsinline
         webkit-playsinline
-        muted
         preload="auto"
       ></video>
     </div>
-
-    <!-- 音声 -->
-    <audio
-      id="music"
-      src="dreamer.m4a"
-      preload="auto"
-    ></audio>
 
     <!-- 再生前：ジャケ写拡大ボカシ背景 -->
     <div class="intro-bg-wrap">
@@ -457,10 +446,7 @@
   <script>
     const page = document.getElementById("page");
     const movie = document.getElementById("movie");
-    const music = document.getElementById("music");
     const playButton = document.getElementById("playButton");
-
-    const PLAY_DURATION = 15000;
 
     playButton.addEventListener("click", async () => {
       playButton.disabled = true;
@@ -468,47 +454,32 @@
       page.classList.remove("is-finished");
 
       movie.pause();
-      music.pause();
-
       movie.currentTime = 0;
-      music.currentTime = 0;
-
-      movie.muted = true;
-      movie.playsInline = true;
 
       page.classList.add("is-playing");
 
       try {
+        movie.muted = false;
+        movie.volume = 1;
         await movie.play();
-
-        setTimeout(async () => {
-          try {
-            await music.play();
-          } catch (audioError) {
-            console.log("音声再生エラー:", audioError);
-          }
-        }, 120);
-
-      } catch (videoError) {
-        console.log("動画再生エラー:", videoError);
+      } catch (error) {
+        console.log("動画再生エラー:", error);
 
         playButton.disabled = false;
         page.classList.remove("is-playing");
 
         movie.pause();
-        music.pause();
 
         alert("動画を再生できませんでした。もう一度PLAYを押してください。");
         return;
       }
+    });
 
-      setTimeout(() => {
-        movie.pause();
-        music.pause();
+    movie.addEventListener("ended", () => {
+      movie.pause();
 
-        page.classList.remove("is-playing");
-        page.classList.add("is-finished");
-      }, PLAY_DURATION);
+      page.classList.remove("is-playing");
+      page.classList.add("is-finished");
     });
   </script>
 </body>
